@@ -1,13 +1,16 @@
 const form=document.querySelector('#search-form'),input=document.querySelector('#address'),status=document.querySelector('#status'),button=document.querySelector('#search'),cards=document.querySelector('#cards'),list=document.querySelector('#suggestions'),panel=document.querySelector('#suggestion-panel');
-let configured=false,chosen=null,suggestions=[],active=-1,timer,sequence=0,busy=false;
+const loadMore=document.querySelector('#load-more');
+let configured=false,chosen=null,suggestions=[],active=-1,timer,sequence=0,busy=false,deferredImages=[];
 const labels=['Satellite','Front','From the left','From the right'];
 function message(text,error=false){status.textContent=text;status.className=error?'error':'';}
 function closeSuggestions(){panel.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
 function choose(i){const item=suggestions[i];if(!item)return;chosen=item;input.value=item.text;sequence++;clearTimeout(timer);closeSuggestions();}
 async function api(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await r.json();if(!r.ok)throw new Error(result.error??'Request failed.');return result;}
-function renderImages(images){
-  cards.replaceChildren();
-  images.forEach((item,i)=>{
+function renderImages(images,append=false){
+  if(!append)cards.replaceChildren();
+  const offset=cards.children.length;
+  images.forEach((item,index)=>{
+    const i=offset+index;
     const card=document.createElement('article');card.className='card';
     const area=document.createElement('div');area.className='image-area';
     const placeholder=document.createElement('div');placeholder.className='placeholder';
@@ -42,7 +45,12 @@ function renderImages(images){
     card.append(area,footer);cards.append(card);
   });
 }
-renderImages(labels.map(label=>({label,empty:true})));
+renderImages(labels.slice(0,2).map(label=>({label,empty:true})));
+loadMore.addEventListener('click',()=>{
+  if(busy||!deferredImages.length)return;
+  const images=deferredImages;deferredImages=[];loadMore.hidden=true;
+  renderImages(images,true);
+});
 fetch('/api/status').then(r=>r.json()).then(data=>{
   configured=data.configured&&data.usageHealthy;
   document.querySelector('#setup').hidden=configured;
@@ -77,11 +85,13 @@ form.addEventListener('submit',async e=>{
   clearTimeout(timer);sequence++;closeSuggestions();
   if(!configured){message('Connect Google Cloud using the setup guide first.',true);document.querySelector('#setup').hidden=false;return;}
   busy=true;button.disabled=true;input.disabled=true;
-  renderImages(labels.map(label=>({label,empty:true})));
+  deferredImages=[];loadMore.hidden=true;
+  renderImages(labels.slice(0,2).map(label=>({label,empty:true})));
   message('Finding the property and checking available street viewpoints…');
   try{
     const data=await api('/api/search',{address:input.value,placeId:chosen?.placeId});
-    document.querySelector('#property-title').textContent=data.address;renderImages(data.images);
+    document.querySelector('#property-title').textContent=data.address;renderImages(data.images.slice(0,2));
+    deferredImages=data.images.slice(2);loadMore.hidden=!deferredImages.length;
     message(data.approximate?'The address position is approximate. Please check the house carefully.':'Views found. Please check that they show the correct property.');
   }catch(e){message(e.message,true);}
   finally{busy=false;button.disabled=false;input.disabled=false;}

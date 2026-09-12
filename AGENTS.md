@@ -1,6 +1,7 @@
 # GoogleAPI project instructions
 
 ## Purpose and current scope
+- Initially display and load only Satellite and Front. A "Load more views" button adds the left/right views without reloading the first two images. Bounded metadata checks still run during search; side image requests and their quota usage are deferred until the button is pressed.
 - Build an admin tool that accepts a residential address in England and displays four real Google images: one satellite image and three Street View images of the property.
 - The user prefers the front, left, and right views to look toward the house from different real positions along the street. Rotating a single panorama is not an equivalent substitute.
 - Verify distinct panorama locations and relevant views. If suitable imagery is missing, show an explicit unavailable state; never fabricate imagery or promise coverage.
@@ -8,7 +9,7 @@
 - Preserve required Google/provider attribution. Imagery cannot guarantee that a property location remains anonymous.
 
 ## Collaboration
-- Communicate with the user in Persian.
+- Communicate with the user in English.
 - Ask about material unresolved preferences instead of assuming them. Avoid asking again about decisions already recorded here.
 - Maintain this AGENTS.md as confirmed requirements and decisions evolve. Distinguish approved requirements from proposals and actual setup from intended setup.
 - The user approved the initial local browser application design on 2026-09-12. Keep it very simple: address input (Google suggestions welcome) and four images. No usernames, passwords or login. Bind only to loopback; public hosting is not authorized. Implementation is authorized; do not ask for the same design approval again.
@@ -21,6 +22,7 @@
 - Restrict API keys to the required APIs and appropriate deployment environment; perform URL signing on the server.
 
 ## Current implementation and verified setup (12 September 2026)
+- Canonical GitHub repository: https://github.com/StreetHello/property-view. The repository was transferred to the StreetHello organization and renamed to property-view.
 - Local application built and running on loopback port 4317. No npm installation required. Start with start.ps1 or the Node command in README.md.
 - Continue all work in this single implementation conversation. The originating conversation is archived; do not resume a parallel question or execution flow.
 - Correct Chrome Google account: GutterCrew. Preserve authuser=1 in direct Cloud navigation and verify the account before mutations; omitted account parameters can load the other account.
