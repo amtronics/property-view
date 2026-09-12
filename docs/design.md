@@ -1,0 +1,9 @@
+# Approved local property viewer
+Approved in voice on 2026-09-12: local browser application, no username/password, one address entry, one satellite and three Street View views looking toward the house from distinct real street positions when available. Google address suggestions are welcome.
+Use Node.js built-in HTTP/fetch/crypto modules with plain HTML/CSS/JS. Listen only on 127.0.0.1. Reject foreign hosts/origins and cross-site calls. No public deployment.
+Backend geocodes addresses or selected place IDs, rejects non-England, broad or partial matches, queries outdoor metadata around the property and nearest camera, deduplicates actual locations, and points camera headings toward the property. Results are candidate views for visual admin verification; facade correctness is not guaranteed. Missing images remain missing.
+Serve images through a fixed Google-only backend route with opaque short-lived handles, preserving original bytes/attribution, no image cache/archive. Signing secret and API key stay server-side. No address history.
+Autocomplete uses Places API (New), country restriction and debounce, followed by Geocoding; no session token because Geocoding does not terminate a Places session. Per-request pricing applies.
+Conservative persisted monthly caps: 500 geocodes, 500 static maps, 1500 Street View images, 2000 autocomplete calls, each below current independent free SKU allowances on an otherwise unused project. Reserve usage before requests, count failures/reloads, fail closed on corrupt/unwritable ledger. These do not enforce account-wide GBP 5 spend. User-approved budget is GBP 5/month, United Kingdom billing. Cloud quotas and billing alert still require setup.
+No Google account/resources have been configured. Real imagery verification depends on those credentials. Document setup privately via local .env; never request secrets in chat.
+
