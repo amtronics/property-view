@@ -66,9 +66,10 @@ export function createApp(config={apiKey:process.env.GOOGLE_API_KEY,signingSecre
       searching=true;
       try {
         const result=await google.search(input);
+        const street=result.views.map(p=>p?{url:handle({type:'streetview',panoId:p.pano_id,heading:p.heading}),date:p.date??null,copyright:p.copyright??null}:null);
         return json(200,{address:result.address,approximate:result.approximate,images:[
           {label:'Satellite',url:handle({type:'satellite',target:result.target})},
-          ...result.views.map((p,i)=>({label:['Front','From the left','From the right'][i],url:p?handle({type:'streetview',panoId:p.pano_id,heading:p.heading}):null,date:p?.date??null,copyright:p?.copyright??null}))
+          {label:'Street View',...(street[0]??{}),positions:{front:street[0],left:street[1],right:street[2]}}
         ]});
       } finally {searching=false;}
     } catch(e) {

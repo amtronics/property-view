@@ -19,35 +19,51 @@ function browser() {
   const elements=new Map();
   const document={querySelector(selector){if(!elements.has(selector))elements.set(selector,new Element());return elements.get(selector);},createElement(){return new Element();},addEventListener(){}};
   let failSearch=false;
-  const images=[{label:'Satellite',url:'/api/image/satellite'},{label:'Front',url:'/api/image/front'},{label:'From the left',url:'/api/image/left'},{label:'From the right',url:null}];
+  const images=[
+    {label:'Satellite',url:'/api/image/satellite'},
+    {label:'Street View',url:'/api/image/front',positions:{
+      left:{url:'/api/image/left',date:'2021-01',copyright:'© Google'},
+      front:{url:'/api/image/front',date:'2022-01',copyright:'© Google'},
+      right:{url:'/api/image/right',date:'2023-01',copyright:'© Google'}
+    }}
+  ];
   const fetch=async path=>({ok:!failSearch||path==='/api/status',json:async()=>path==='/api/status'?{configured:true,usageHealthy:true}:failSearch?{error:'Search failed'}:{address:'10 Example Road',images}});
   vm.runInNewContext(readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),{document,fetch,setTimeout,clearTimeout});
   return {downloads,get:selector=>document.querySelector(selector),fail(){failSearch=true;}};
 }
-test('side images load only on demand without reloading the first two images',async()=>{
+test('shows only satellite and one Street View card',async()=>{
   const page=browser();
   await new Promise(resolve=>setImmediate(resolve));
   await page.get('#search-form').fire('submit');
   assert.deepEqual(page.downloads,['/api/image/satellite?angle=0','/api/image/front?angle=0']);
   assert.equal(page.get('#cards').children.length,2);
-  assert.equal(page.get('#load-more').hidden,false);
-  const originalCards=[...page.get('#cards').children];
-  await page.get('#load-more').fire('click');
-  assert.deepEqual(page.downloads,['/api/image/satellite?angle=0','/api/image/front?angle=0','/api/image/left?angle=0']);
-  assert.equal(page.get('#cards').children.length,4);
-  assert.deepEqual(page.get('#cards').children.slice(0,2),originalCards);
-  assert.equal(page.get('#load-more').hidden,true);
-  const unavailable=page.get('#cards').children[3].children[0].children[0].children[1];
-  assert.match(unavailable.textContent,/No suitable distinct viewpoint/);
-  await page.get('#load-more').fire('click');
-  assert.equal(page.downloads.length,3);
   await page.get('#search-form').fire('submit');
   assert.equal(page.get('#cards').children.length,2);
-  assert.equal(page.get('#load-more').hidden,false);
   page.fail();
   await page.get('#search-form').fire('submit');
-  assert.equal(page.get('#load-more').hidden,true);
-  const count=page.downloads.length;
-  await page.get('#load-more').fire('click');
-  assert.equal(page.downloads.length,count);
+  assert.equal(page.get('#cards').children.length,2);
+});
+test('move changes panorama position and pan rotates at that position',async()=>{
+  const page=browser();
+  await new Promise(resolve=>setImmediate(resolve));
+  await page.get('#search-form').fire('submit');
+  const street=page.get('#cards').children[1];
+  const controls=street.children[1].children.find(child=>child.className==='adjust');
+  assert.deepEqual(controls.children.map(child=>child.title),['Move left','Pan left','Pan right','Move right']);
+  const click=async label=>{
+    await street.children[0].children.at(-1).fire('load');
+    const control=controls.children.find(child=>child.title===label);
+    assert.ok(control,label+' exists');
+    await control.fire('click');
+  };
+  await click('Move left');
+  assert.equal(page.downloads.at(-1),'/api/image/left?angle=0');
+  await click('Pan right');
+  assert.equal(page.downloads.at(-1),'/api/image/left?angle=10');
+  await click('Move right');
+  assert.equal(page.downloads.at(-1),'/api/image/front?angle=0');
+  await click('Move right');
+  assert.equal(page.downloads.at(-1),'/api/image/right?angle=0');
+  await click('Pan left');
+  assert.equal(page.downloads.at(-1),'/api/image/right?angle=-10');
 });

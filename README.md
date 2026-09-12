@@ -1,5 +1,5 @@
 # Property View
-A simple local browser tool: enter an England house address, optionally choose a Google suggestion, and inspect one satellite and three candidate Street View images. No login. No installation of npm packages is needed.
+A simple local browser tool: enter an England house address, optionally choose a Google suggestion, and inspect a pinned satellite image and one controllable Street View image. Move controls switch between distinct candidate positions along the street; pan controls rotate the current view. No login. No installation of npm packages is needed.
 
 ## Run
 Node.js 24 is available in the current Codex environment.
@@ -40,6 +40,6 @@ Local terms/privacy pages are included; publish operator-specific publicly acces
 ## Tests
     node --test
 Tests use synthetic coordinates/addresses and local HTTP fixtures. They make no Google requests.
-Nine automated tests pass. Live testing verified autocomplete, geocoding, signed satellite imagery and three distinct Google-attributed outdoor viewpoints at 48 Doughty Street, London (the Charles Dickens Museum). All four images loaded and their attribution was visually checked. The first Baker Street test exposed a contributor image inside an entrance; contributor candidates are now excluded conservatively, which can reduce coverage. Quota and budget enforcement limitations are documented above.
+Twelve automated tests pass. Live testing verified autocomplete, geocoding, the satellite marker, and the single Street View card with Move left/right and Pan left/right controls at 48 Doughty Street, London (the Charles Dickens Museum). Candidate positions remain Google-attributed outdoor viewpoints. The first Baker Street test exposed a contributor image inside an entrance; contributor candidates are now excluded conservatively, which can reduce coverage. Quota and budget enforcement limitations are documented above.
 
 
